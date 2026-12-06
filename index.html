@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>印越每日經貿簡報｜印度・越南核心經濟新聞追蹤</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Masthead -->
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="brand-block">
+          <div class="eyebrow">DAILY MACRO &amp; SUPPLY CHAIN BRIEFING</div>
+          <h1>印越每日經貿簡報</h1>
+          <p class="subtitle">每日精選影響<strong>印度</strong>與<strong>越南</strong>總體經濟、貨幣政策、外資製造及貿易供應鏈之五大核心新聞（繁體中文版）</p>
+        </div>
+        <div class="header-controls">
+          <div class="control-group">
+            <label for="dateSelect">簡報日期</label>
+            <select id="dateSelect" class="date-select" aria-label="選擇簡報日期"></select>
+          </div>
+          <div class="header-actions">
+            <button id="copyBriefBtn" class="btn btn-secondary" type="button" title="複製當日簡報純文字摘要">
+              <span class="btn-icon">📋</span>
+              <span id="copyBtnText">複製今日簡報</span>
+            </button>
+            <button id="printBtn" class="btn btn-ghost" type="button" title="列印或匯出 PDF">
+              <span class="btn-icon">🖨️</span>
+              <span>列印 / PDF</span>
+            </button>
+          </div>
+          <div class="meta-timestamp" id="updatedAtText">更新時間：載入中…</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cross-market Daily Insight Banner -->
+    <section class="insight-banner" id="dailyInsightBanner" aria-label="當日印越總體觀察">
+      <div class="insight-label">今日核心觀察</div>
+      <p class="insight-text" id="dailyInsightText">載入中…</p>
+    </section>
+
+    <!-- Macro Snapshot Cards -->
+    <section class="macro-grid" id="macroGrid" aria-label="總體經濟關鍵指標速覽">
+      <!-- Populated by app.js -->
+    </section>
+
+    <!-- Filter & Search Toolbar -->
+    <nav class="toolbar" aria-label="新聞篩選工具列">
+      <div class="tab-group" role="tablist" aria-label="國家切換">
+        <button class="tab-btn active" data-country="all" role="tab" aria-selected="true">全部國家 <span class="count-pill" id="countAll">10</span></button>
+        <button class="tab-btn india-tab" data-country="india" role="tab" aria-selected="false">🇮🇳 印度 <span class="count-pill" id="countIndia">5</span></button>
+        <button class="tab-btn vietnam-tab" data-country="vietnam" role="tab" aria-selected="false">🇻🇳 越南 <span class="count-pill" id="countVietnam">5</span></button>
+      </div>
+
+      <div class="filter-right">
+        <div class="category-pills" id="categoryPills" aria-label="議題類別篩選">
+          <!-- Populated by app.js -->
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="searchInput" type="search" placeholder="搜尋關鍵字（如：利率、FDI、CPI…）" aria-label="搜尋新聞" />
+        </div>
+      </div>
+    </nav>
+
+    <!-- News Feed Area -->
+    <main id="newsFeedContainer" class="news-feed">
+      <div class="loading-state" id="loadingState">正在載入今日經貿簡報…</div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-left">
+        <span>資料架構：每日 08:00 (Asia/Shanghai) 自動彙整更新</span>
+        <span class="sep">·</span>
+        <span>本簡報僅供經濟趨勢研究與決策參考，非投資建議</span>
+      </div>
+      <div class="footer-right" id="archiveStatusText"></div>
+    </footer>
+  </div>
+
+  <script src="data/manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
