@@ -1,0 +1,51 @@
+name: Daily India & Vietnam Economic Brief
+
+on:
+  schedule:
+    # 每天 00:00 UTC = 台北 / 香港 / 北京時間 08:00 (Asia/Shanghai)
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: "指定日期 (YYYY-MM-DD，留空則自動使用 Asia/Shanghai 今日日期)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-news-update
+  cancel-in-progress: false
+
+jobs:
+  update-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch news & generate Traditional Chinese brief
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TARGET_DATE: ${{ github.event.inputs.target_date }}
+        run: python scripts/update_daily_news.py
+
+      - name: Commit and push updated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/manifest.js data/days/
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            TODAY=$(TZ=Asia/Shanghai date +%F)
+            git commit -m "chore: update India & Vietnam economic brief (${TODAY})"
+            git push
+          fi
