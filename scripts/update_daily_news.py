@@ -178,8 +178,8 @@ def build_prompt(
 
 #  請精準改成 2.0 正式版模型：
 def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
-       url = f"https://googleapis.com{api_key}"
-       news_item_schema = {
+    url = f"https://googleapis.com{api_key}"
+    news_item_schema = {
         "type": "OBJECT",
         "properties": {
             "category": {"type": "STRING"},
@@ -248,7 +248,7 @@ def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
             },
         },
     }
-
+    
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
@@ -264,7 +264,6 @@ def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
 
     text = body["candidates"][0]["content"]["parts"][0]["text"]
     return json.loads(text)
-
 
 def call_openai(api_key: str, prompt: str) -> dict[str, Any]:
     url = "https://api.openai.com/v1/chat/completions"
