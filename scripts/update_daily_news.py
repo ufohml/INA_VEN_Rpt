@@ -180,6 +180,7 @@ def build_prompt(
 def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
     url = f"https://googleapis.com{api_key}"
     news_item_schema = {
+
         "type": "OBJECT",
         "properties": {
             "category": {"type": "STRING"},
