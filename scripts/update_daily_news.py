@@ -382,7 +382,7 @@ def main() -> int:
     prompt = build_prompt(today_str, india_news, vietnam_news, prev_hint)
 
     if gemini_key:
-        print("Calling Gemini API (gemini-2.5-flash)...")
+        print("Calling Gemini API (gemini-1.5-flash-lite)...")
         structured = call_gemini(gemini_key, prompt)
     else:
         print("Calling OpenAI API (gpt-4o-mini)...")
