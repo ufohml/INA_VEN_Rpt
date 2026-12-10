@@ -179,7 +179,7 @@ def build_prompt(
 def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.5-flash:generateContent?key={api_key}"
+        f"gemini-1.5-flash-lite:generateContent?key={api_key}"
     )
     news_item_schema = {
         "type": "OBJECT",
