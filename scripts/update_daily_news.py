@@ -40,7 +40,7 @@ INDIA_FEEDS = [
         "https://indiatimes.com",
     ),
     (
-        "Reuters India",
+        "Reuters Business",
         "https://reutersagency.com",
     ),
 ]
@@ -55,10 +55,11 @@ VIETNAM_FEEDS = [
         "https://vnexpress.net",
     ),
     (
-        "CNBC Asia Economy",
+        "CNBC International",
         "https://cnbc.com",
     ),
 ]
+
 
 def strip_html(text: str) -> str:
     unescaped = html.unescape(text or "")
