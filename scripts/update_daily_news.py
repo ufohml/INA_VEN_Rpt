@@ -179,8 +179,9 @@ def build_prompt(
 #  請精準改成 2.0 正式版模型：
 def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
     base_host = "https://googleapis.com"
-    path_route = "/v1/models/gemini-2.0-flash:generateContent"
+    path_route = "/v1/models/gemini-3.5-flash-lite:generateContent"
     url = f"{base_host}{path_route}?key={api_key}"
+
     news_item_schema = {
         "type": "OBJECT",
         "properties": {
