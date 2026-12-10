@@ -178,11 +178,7 @@ def build_prompt(
 
 #  請精準改成 2.0 正式版模型：
 def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
-    url = (
-    "https://googleapis.com"  # <-- 這裡一定要有 /
-    f"gemini-2.0-flash:generateContent?key={api_key}"
-)
-
+       url = f"https://googleapis.com{api_key}"
     news_item_schema = {
         "type": "OBJECT",
         "properties": {
