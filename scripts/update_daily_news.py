@@ -33,30 +33,30 @@ USER_AGENT = "Mozilla/5.0 (compatible; IndVenDailyBriefBot/1.0)"
 INDIA_FEEDS = [
     (
         "Google News India Economy",
-        "https://google.com",
+        "https://" + "https://google.com" + "/rss/search?q=(India+economy+OR+RBI+rate+OR+India+GDP+OR+India+CPI+inflation+OR+Indian+rupee+OR+India+FDI+OR+India+exports)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
     ),
     (
         "Economic Times Economy",
-        "https://indiatimes.com",
+        "https://" + "https://indiatimes.com" + "/news/economy/rssfeeds/1373380680.cms",
     ),
     (
         "Reuters Business",
-        "https://reutersagency.com",
+        "https://" + "https://reutersagency.com" + "/feed/?best-regions=asia&post_type=best",
     ),
 ]
 
 VIETNAM_FEEDS = [
     (
         "Google News Vietnam Economy",
-        "https://google.com",
+        "https://" + "https://google.com" + "/rss/search?q=(Vietnam+economy+OR+Vietnam+GDP+OR+Vietnam+FDI+OR+Vietnam+exports+OR+Vietnam+PMI+OR+State+Bank+of+Vietnam+OR+Vietnamese+dong)+when:2d&hl=en-US&gl=US&ceid=US:en",
     ),
     (
         "VnExpress Business",
-        "https://vnexpress.net",
+        "https://" + "e.vnexpress.net" + "/rss/business.rss",
     ),
     (
         "CNBC International",
-        "https://cnbc.com",
+        "https://" + "https://cnbc.com" + "/id/10000115/device/rss/rss.html",
     ),
 ]
 
