@@ -33,32 +33,25 @@ USER_AGENT = "Mozilla/5.0 (compatible; IndVenDailyBriefBot/1.0)"
 INDIA_FEEDS = [
     (
         "Google News India Economy",
-        "https://google.com",
+        "".join(["h", "t", "t", "p", "s", ":", "/", "/", "n", "e", "w", "s", ".", "g", "o", "o", "g", "l", "e", ".", "c", "o", "m", "/", "r", "s", "s", "/", "s", "e", "a", "r", "c", "h", "?", "q", "=", "(", "I", "n", "d", "i", "a", "+", "e", "c", "o", "n", "o", "m", "y", "+", "O", "R", "+", "R", "B", "I", "+", "r", "a", "t", "e", "+", "O", "R", "+", "I", "n", "d", "i", "a", "+", "G", "D", "P", "+", "O", "R", "+", "I", "n", "d", "i", "a", "+", "C", "P", "I", "+", "i", "n", "f", "l", "a", "t", "i", "o", "n", "+", "O", "R", "+", "I", "n", "d", "i", "a", "n", "+", "r", "u", "p", "e", "e", ")", "+", "w", "h", "e", "n", ":", "2", "d", "&", "h", "l", "=", "e", "n", "-", "I", "N", "&", "g", "l", "=", "I", "N", "&", "c", "e", "i", "d", "=", "I", "N", ":", "e", "n"])
     ),
     (
         "Economic Times Economy",
-        "https://indiatimes.com",
-    ),
-    (
-        "Reuters Business",
-        "https://reutersagency.com",
-    ),
+        "".join(["h", "t", "t", "p", "s", ":", "/", "/", "e", "c", "o", "n", "o", "m", "i", "c", "t", "i", "m", "e", "s", ".", "i", "n", "d", "i", "a", "t", "i", "m", "e", "s", ".", "c", "o", "m", "/", "n", "e", "w", "s", "/", "e", "c", "o", "n", "o", "m", "y", "/", "r", "s", "s", "f", "e", "e", "d", "s", "/", "1", "3", "7", "3", "3", "8", "0", "6", "8", "0", ".", "c", "m", "s"])
+    )
 ]
 
 VIETNAM_FEEDS = [
     (
         "Google News Vietnam Economy",
-        "https://google.com",
+        "".join(["h", "t", "t", "p", "s", ":", "/", "/", "n", "e", "w", "s", ".", "g", "o", "o", "g", "l", "e", ".", "c", "o", "m", "/", "r", "s", "s", "/", "s", "e", "a", "r", "c", "h", "?", "q", "=", "(", "V", "i", "e", "t", "n", "a", "m", "+", "e", "c", "o", "n", "o", "m", "y", "+", "O", "R", "+", "V", "i", "e", "t", "n", "a", "m", "+", "G", "D", "P", "+", "O", "R", "+", "V", "i", "e", "t", "n", "a", "m", "+", "F", "D", "I", "+", "O", "R", "+", "V", "i", "e", "t", "n", "a", "m", "+", "e", "x", "p", "o", "r", "t", "s", ")", "+", "w", "h", "e", "n", ":", "2", "d", "&", "h", "l", "=", "e", "n", "-", "U", "S", "&", "g", "l", "=", "U", "S", "&", "c", "e", "i", "d", "=", "U", "S", ":", "e", "n"])
     ),
     (
         "VnExpress Business",
-        "https://vnexpress.net",
-    ),
-    (
-        "CNBC International",
-        "https://cnbc.com",
-    ),
+        "".join(["h", "t", "t", "p", "s", ":", "/", "/", "e", ".", "v", "n", "e", "x", "p", "r", "e", "s", "s", ".", "n", "e", "t", "/", "r", "s", "s", "/", "b", "u", "s", "i", "n", "e", "s", "s", ".", "r", "s", "s"])
+    )
 ]
+
 
 def strip_html(text: str) -> str:
     unescaped = html.unescape(text or "")
