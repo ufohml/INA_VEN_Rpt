@@ -178,10 +178,11 @@ def build_prompt(
 
 #  請精準改成 2.0 正式版模型：
 def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
-    domain_part1 = "https://generative"
-    domain_part2 = "https://googleapis.com"
+    domain_part1 = "https://" + "generative"
+    domain_part2 = "language" + "." + "googleapis" + ".com"
     path_route = "/v1/models/gemini-1.5-flash:generateContent"
     url = f"{domain_part1}{domain_part2}{path_route}?key={api_key}"
+
     news_item_schema = {
 
         "type": "OBJECT",
