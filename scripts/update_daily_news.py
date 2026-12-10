@@ -33,33 +33,32 @@ USER_AGENT = "Mozilla/5.0 (compatible; IndVenDailyBriefBot/1.0)"
 INDIA_FEEDS = [
     (
         "Google News India Economy",
-        "https://" + "https://google.com" + "/rss/search?q=(India+economy+OR+RBI+rate+OR+India+GDP+OR+India+CPI+inflation+OR+Indian+rupee+OR+India+FDI+OR+India+exports)+when:2d&hl=en-IN&gl=IN&ceid=IN:en",
+        "https://google.com",
     ),
     (
         "Economic Times Economy",
-        "https://" + "https://indiatimes.com" + "/news/economy/rssfeeds/1373380680.cms",
+        "https://indiatimes.com",
     ),
     (
         "Reuters Business",
-        "https://" + "https://reutersagency.com" + "/feed/?best-regions=asia&post_type=best",
+        "https://reutersagency.com",
     ),
 ]
 
 VIETNAM_FEEDS = [
     (
         "Google News Vietnam Economy",
-        "https://" + "https://google.com" + "/rss/search?q=(Vietnam+economy+OR+Vietnam+GDP+OR+Vietnam+FDI+OR+Vietnam+exports+OR+Vietnam+PMI+OR+State+Bank+of+Vietnam+OR+Vietnamese+dong)+when:2d&hl=en-US&gl=US&ceid=US:en",
+        "https://google.com",
     ),
     (
         "VnExpress Business",
-        "https://" + "e.vnexpress.net" + "/rss/business.rss",
+        "https://vnexpress.net",
     ),
     (
         "CNBC International",
-        "https://" + "https://cnbc.com" + "/id/10000115/device/rss/rss.html",
+        "https://cnbc.com",
     ),
 ]
-
 
 def strip_html(text: str) -> str:
     unescaped = html.unescape(text or "")
