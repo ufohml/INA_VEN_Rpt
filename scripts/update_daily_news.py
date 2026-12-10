@@ -176,11 +176,13 @@ def build_prompt(
 請輸出單一 JSON 物件，頂層鍵名必須嚴格包含：dailyInsight, macro, india, vietnam。"""
 
 
+#  請精準改成 2.0 正式版模型：
 def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
     url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-1.5-flash-lite:generateContent?key={api_key}"
+        "https://googleapis.com"
+        f"gemini-2.0-flash:generateContent?key={api_key}"
     )
+
     news_item_schema = {
         "type": "OBJECT",
         "properties": {
@@ -382,7 +384,8 @@ def main() -> int:
     prompt = build_prompt(today_str, india_news, vietnam_news, prev_hint)
 
     if gemini_key:
-        print("Calling Gemini API (gemini-1.5-flash-lite)...")
+        
+        print("Calling Gemini API (gemini-2.0-flash)...")
         structured = call_gemini(gemini_key, prompt)
     else:
         print("Calling OpenAI API (gpt-4o-mini)...")
