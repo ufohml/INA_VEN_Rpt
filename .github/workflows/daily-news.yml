@@ -21,6 +21,9 @@ concurrency:
 jobs:
   update-brief:
     runs-on: ubuntu-latest
+    # 最多嘗試 16 次、每次失敗後等 15 分鐘，等待時間合共最多 225 分鐘，
+    # 加上每次執行時間，300 分鐘上限足夠，亦避免無限佔用 runner。
+    timeout-minutes: 300
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -30,12 +33,47 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Fetch news & generate Traditional Chinese brief
+      - name: Fetch news & generate Traditional Chinese brief (retry up to 16 attempts)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          TARGET_DATE: ${{ github.event.inputs.target_date }}
-        run: python scripts/update_daily_news.py
+          TARGET_DATE_INPUT: ${{ github.event.inputs.target_date }}
+        run: |
+          # 開始時固定目標日期，避免重試期間跨午夜後變成另一日嘅簡報。
+          TARGET_DATE="${TARGET_DATE_INPUT:-$(TZ=Asia/Shanghai date +%F)}"
+          export TARGET_DATE
+          echo "TARGET_DATE=${TARGET_DATE}" >> "${GITHUB_ENV}"
+          echo "Generating brief for ${TARGET_DATE}"
+
+          max_attempts=16
+          retry_delay_seconds=900
+          attempt=1
+
+          while [ "${attempt}" -le "${max_attempts}" ]; do
+            echo "::group::Attempt ${attempt}/${max_attempts} for ${TARGET_DATE}"
+            python scripts/update_daily_news.py
+            status=$?
+            echo "::endgroup::"
+
+            if [ "${status}" -eq 0 ] && [ -f "data/days/${TARGET_DATE}.js" ]; then
+              echo "Brief generated successfully on attempt ${attempt}/${max_attempts}."
+              exit 0
+            fi
+
+            if [ "${status}" -eq 0 ]; then
+              echo "::error::Script exited successfully but data/days/${TARGET_DATE}.js was not created."
+              status=1
+            fi
+
+            if [ "${attempt}" -eq "${max_attempts}" ]; then
+              echo "::error::Brief generation failed after ${max_attempts} attempts (last exit code: ${status})."
+              exit "${status}"
+            fi
+
+            echo "Attempt ${attempt}/${max_attempts} failed (exit code: ${status}). Retrying in 15 minutes..."
+            sleep "${retry_delay_seconds}"
+            attempt=$((attempt + 1))
+          done
 
       - name: Commit and push updated data
         run: |
@@ -45,7 +83,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No data changes to commit."
           else
-            TODAY=$(TZ=Asia/Shanghai date +%F)
-            git commit -m "chore: update India & Vietnam economic brief (${TODAY})"
+            BRIEF_DATE="${TARGET_DATE:-$(TZ=Asia/Shanghai date +%F)}"
+            git commit -m "chore: update India & Vietnam economic brief (${BRIEF_DATE})"
             git push
           fi
