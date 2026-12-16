@@ -45,6 +45,10 @@ jobs:
           echo "TARGET_DATE=${TARGET_DATE}" >> "${GITHUB_ENV}"
           echo "Generating brief for ${TARGET_DATE}"
 
+          # GitHub Actions 預設 bash -e，python 一失敗成個 step 即刻停，
+          # 重試迴圈根本行唔到；關閉 -e 先可以自己處理 exit code 再重試。
+          set +e
+
           max_attempts=16
           retry_delay_seconds=900
           attempt=1
