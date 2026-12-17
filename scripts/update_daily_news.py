@@ -53,6 +53,13 @@ VIETNAM_FEEDS = [
 ]
 
 
+METALS_FEEDS = [
+    (
+        "Google News Gold Silver",
+        "https://news.google.com/rss/search?q=(gold+price+OR+silver+price+OR+gold+OR+silver+precious+metals)+when:2d&hl=en-US&gl=US&ceid=US:en",
+    ),
+]
+
 def strip_html(text: str) -> str:
     unescaped = html.unescape(text or "")
     clean = re.sub(r"<[^>]+>", " ", unescaped)
@@ -141,15 +148,16 @@ def build_prompt(
     today_str: str,
     india_news: list[dict[str, str]],
     vietnam_news: list[dict[str, str]],
+    metals_news: list[dict[str, str]],
     prev_hint: str,
 ) -> str:
     return f"""你是一位資深亞太總體經濟與供應鏈分析師，請根據以下今日抓取的真實財經新聞清單，產出一份「{today_str} 印越每日經貿簡報」JSON 資料，**所有文字必須使用自然道地的繁體中文（zh-Hant）**。
 
 嚴格規則：
 1. 只可使用下方提供的新聞事實與數據，**切勿編造數字、政策利率或未出現的網址**。
-2. 印度（india）與越南（vietnam）**必須各自嚴選 5 則**對總體經濟、貨幣政策（RBI/SBV）、GDP、CPI通膨、匯率、FDI外資、製造業PMI、半導體或進出口貿易最具影響力的新聞（避免娛樂、體育或純企業八卦）。
+2. 印度（india）與越南（vietnam）**必須各自嚴選 5 則**；黃金白銀（metals）**必須嚴選 2 則**全球最重要的黃金及白銀新聞（價格走勢、央行買金、ETF資金流、礦業供應、工業需求等，優先各選一則黃金與一則白銀；若當日只有單一金屬有重大消息，可兩則同屬該金屬）對總體經濟、貨幣政策（RBI/SBV）、GDP、CPI通膨、匯率、FDI外資、製造業PMI、半導體或進出口貿易最具影響力的新聞（避免娛樂、體育或純企業八卦）。
 3. 每則新聞欄位：
-   - category：從「貨幣政策」「總體經濟」「通膨物價」「外資與製造」「貿易與基建」「金融市場」「製造與工業」「貨幣與通膨」中擇一
+   - category：從「貨幣政策」「總體經濟」「通膨物價」「外資與製造」「貿易與基建」「金融市場」「製造與工業」「貨幣與通膨」「貴金屬」中擇一（metals 新聞用「貴金屬」）
    - impactLevel：例如「高影響 · 利多」「高影響 · 緊縮」「高影響」「中高影響」「結構性利多」
    - title：簡潔有力的繁體中文財經標題（20–36字）
    - keyMetric：一句核心數據標籤（若新聞無明確數字則寫核心事件關鍵詞，18字以內）
@@ -173,7 +181,10 @@ def build_prompt(
 【今日越南候選新聞】
 {json.dumps(vietnam_news, ensure_ascii=False, indent=2)}
 
-請輸出單一 JSON 物件，頂層鍵名必須嚴格包含：dailyInsight, macro, india, vietnam。"""
+【今日黃金白銀候選新聞】
+{json.dumps(metals_news, ensure_ascii=False, indent=2)}
+
+請輸出單一 JSON 物件，頂層鍵名必須嚴格包含：dailyInsight, macro, india, vietnam, metals。"""
 
 
 #  請精準改成 2.0 正式版模型：
@@ -249,8 +260,9 @@ def call_gemini(api_key: str, prompt: str) -> dict[str, Any]:
                     },
                     "india": {"type": "ARRAY", "items": news_item_schema},
                     "vietnam": {"type": "ARRAY", "items": news_item_schema},
+                    "metals": {"type": "ARRAY", "items": news_item_schema},
                 },
-                "required": ["dailyInsight", "macro", "india", "vietnam"],
+                "required": ["dailyInsight", "macro", "india", "vietnam", "metals"],
             },
         },
     }
@@ -314,6 +326,7 @@ def write_day_js(today_str: str, now_label: str, data: dict[str, Any]) -> None:
         "macro": data.get("macro", {}),
         "india": (data.get("india") or [])[:5],
         "vietnam": (data.get("vietnam") or [])[:5],
+        "metals": (data.get("metals") or [])[:2],
     }
     js_content = (
         "window.IND_VEN_REPORTS = window.IND_VEN_REPORTS || {};\n\n"
@@ -361,8 +374,13 @@ def main() -> int:
     for label, url in VIETNAM_FEEDS:
         vietnam_raw.extend(fetch_rss(label, url))
 
+    metals_raw: list[dict[str, str]] = []
+    for label, url in METALS_FEEDS:
+        metals_raw.extend(fetch_rss(label, url))
+
     india_news = dedupe_items(india_raw, max_items=25)
     vietnam_news = dedupe_items(vietnam_raw, max_items=25)
+    metals_news = dedupe_items(metals_raw, max_items=25)
 
     if not india_news or not vietnam_news:
         print(
@@ -382,7 +400,7 @@ def main() -> int:
         return 1
 
     prev_hint = load_previous_macro_hint()
-    prompt = build_prompt(today_str, india_news, vietnam_news, prev_hint)
+    prompt = build_prompt(today_str, india_news, vietnam_news, metals_news, prev_hint)
 
     if gemini_key:
         
