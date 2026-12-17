@@ -6,7 +6,7 @@
   const state = {
     dates: Array.isArray(window.IND_VEN_DATES) ? window.IND_VEN_DATES.slice() : [],
     selectedDate: null,
-    countryFilter: "all", // "all" | "india" | "vietnam"
+    countryFilter: "all", // "all" | "india" | "vietnam" | "metals"
     categoryFilter: "全部",
     searchQuery: ""
   };
@@ -22,6 +22,7 @@
     countAll: document.getElementById("countAll"),
     countIndia: document.getElementById("countIndia"),
     countVietnam: document.getElementById("countVietnam"),
+    countMetals: document.getElementById("countMetals"),
     copyBriefBtn: document.getElementById("copyBriefBtn"),
     copyBtnText: document.getElementById("copyBtnText"),
     printBtn: document.getElementById("printBtn"),
@@ -141,7 +142,13 @@
       countryName: "越南",
       rank: i + 1
     }));
-    return { india, vietnam, all: [...india, ...vietnam] };
+    const metals = (report.metals || []).map((item, i) => ({
+      ...item,
+      country: "metals",
+      countryName: "黃金白銀",
+      rank: i + 1
+    }));
+    return { india, vietnam, metals, all: [...india, ...vietnam, ...metals] };
   }
 
   function renderCategoryPills(allItems) {
@@ -221,16 +228,18 @@
   }
 
   function renderFeed(report) {
-    const { india, vietnam } = getAllItems(report);
+    const { india, vietnam, metals } = getAllItems(report);
     const filteredIndia = india.filter(matchesFilters);
     const filteredVietnam = vietnam.filter(matchesFilters);
+    const filteredMetals = metals.filter(matchesFilters);
 
     els.countIndia.textContent = String(filteredIndia.length);
     els.countVietnam.textContent = String(filteredVietnam.length);
-    els.countAll.textContent = String(filteredIndia.length + filteredVietnam.length);
+    if (els.countMetals) els.countMetals.textContent = String(filteredMetals.length);
+    els.countAll.textContent = String(filteredIndia.length + filteredVietnam.length + filteredMetals.length);
 
     if (state.countryFilter === "all") {
-      if (!filteredIndia.length && !filteredVietnam.length) {
+      if (!filteredIndia.length && !filteredVietnam.length && !filteredMetals.length) {
         els.newsFeedContainer.innerHTML = `<div class="empty-state">目前篩選條件下沒有符合的新聞，請嘗試清除搜尋字詞或切換分類。</div>`;
         return;
       }
@@ -258,10 +267,21 @@
                 : `<div class="empty-state">越南分類無符合條件之新聞</div>`
             }
           </section>
+          <section class="country-column" aria-label="黃金白銀全球要聞">
+            <div class="column-header metals">
+              <h2><span>🥇</span><span>黃金白銀全球要聞</span></h2>
+              <span class="column-sub">顯示 ${filteredMetals.length} / ${metals.length} 則</span>
+            </div>
+            ${
+              filteredMetals.length
+                ? filteredMetals.map(renderNewsCard).join("")
+                : `<div class="empty-state">本日簡報未有黃金白銀新聞</div>`
+            }
+          </section>
         </div>`;
     } else {
-      const list = state.countryFilter === "india" ? filteredIndia : filteredVietnam;
-      const label = state.countryFilter === "india" ? "🇮🇳 印度五大經濟要聞" : "🇻🇳 越南五大經濟要聞";
+      const list = state.countryFilter === "india" ? filteredIndia : state.countryFilter === "vietnam" ? filteredVietnam : filteredMetals;
+      const label = state.countryFilter === "india" ? "🇮🇳 印度五大經濟要聞" : state.countryFilter === "vietnam" ? "🇻🇳 越南五大經濟要聞" : "🥇 黃金白銀全球要聞";
       els.newsFeedContainer.innerHTML = `
         <div class="single-column">
           <div class="column-header ${state.countryFilter}">
@@ -305,6 +325,14 @@
       lines.push(`   摘要：${item.summary}`);
       lines.push(`   影響：${item.impact}`);
     });
+    if ((report.metals || []).length) {
+      lines.push("\n━━ 🥇 黃金白銀全球要聞 ━━");
+      (report.metals || []).forEach((item, idx) => {
+        lines.push(`${idx + 1}. [${item.category}] ${item.title}（${item.keyMetric || ""}）`);
+        lines.push(`   摘要：${item.summary}`);
+        lines.push(`   影響：${item.impact}`);
+      });
+    }
     return lines.join("\n");
   }
 
