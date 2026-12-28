@@ -105,7 +105,7 @@ def fetch_rss(source_label: str, url: str, limit: int = 18) -> list[dict[str, st
             if source_el is not None and source_el.text
             else source_label
         )
-        if not title:
+        if not title or not link:
             continue
         items.append(
             {
@@ -163,9 +163,9 @@ def build_prompt(
    - keyMetric：一句核心數據標籤（若新聞無明確數字則寫核心事件關鍵詞，18字以內）
    - summary：2–3句客觀摘要，講清楚發生什麼事與關鍵數據
    - impact：1–2句「經濟與產業影響評估」，分析對利率、匯率、通膨、企業成本或跨國供應鏈的影響
-   - source：媒體來源名稱
-   - url：保留對應輸入新聞中的 url（若無則空字串）
-   - publishedDate：YYYY-MM-DD（取輸入新聞日期或 {today_str}）
+   - source：逐字複製對應輸入新聞中的 source，不可自行改寫或編造
+   - url：逐字複製對應輸入新聞中的 url，必須與候選新聞完全一致，不可留空、不可改寫、不可編造
+   - publishedDate：YYYY-MM-DD（逐字取對應輸入新聞的 publishedDate）
 4. macro（印度與越南各一組）：
    - stance：4–10字總體定調（如「審慎緊縮（升息抗通膨）」）
    - metrics：固定 4 項 `{{label, value, sub}}`，反映目前最新已知總體數據（若今日新聞有更新就更新，無更新可沿用最近一期真實基準並註明期間，不可杜撰）
@@ -317,6 +317,53 @@ def call_openai(api_key: str, prompt: str) -> dict[str, Any]:
     return json.loads(text)
 
 
+def validate_news_links(
+    data: dict[str, Any],
+    candidates_by_section: dict[str, list[dict[str, str]]],
+) -> None:
+    """Reject generated items whose link is not a real candidate link.
+
+    Every published item (india 5, vietnam 5, metals 2) must carry a url
+    copied exactly from that section's candidate list. An empty or
+    invented link raises ValueError so the workflow retry runs instead
+    of publishing. Source and publishedDate are canonicalised from the
+    matched candidate so they cannot be fabricated either.
+    """
+    expected_counts = {"india": 5, "vietnam": 5, "metals": 2}
+    for section, expected in expected_counts.items():
+        items = data.get(section)
+        if not isinstance(items, list) or len(items) < expected:
+            raise ValueError(
+                f"{section}: expected at least {expected} items, "
+                f"got {len(items) if isinstance(items, list) else 'none'}"
+            )
+        candidate_by_url: dict[str, dict[str, str]] = {}
+        for candidate in candidates_by_section.get(section, []):
+            url = (candidate.get("url") or "").strip()
+            if url and url not in candidate_by_url:
+                candidate_by_url[url] = candidate
+        seen_urls: set[str] = set()
+        for item in items[:expected]:
+            if not isinstance(item, dict):
+                raise ValueError(f"{section}: news item is not an object")
+            url = item.get("url")
+            if not isinstance(url, str) or not url.strip():
+                raise ValueError(f"{section}: news item has an empty url")
+            url = url.strip()
+            candidate = candidate_by_url.get(url)
+            if candidate is None:
+                raise ValueError(
+                    f"{section}: url not in candidate news: {url}"
+                )
+            if url in seen_urls:
+                raise ValueError(f"{section}: duplicate url: {url}")
+            seen_urls.add(url)
+            item["url"] = url
+            item["source"] = candidate.get("source", "")
+            if candidate.get("publishedDate"):
+                item["publishedDate"] = candidate["publishedDate"]
+
+
 def write_day_js(today_str: str, now_label: str, data: dict[str, Any]) -> None:
     DAYS_DIR.mkdir(parents=True, exist_ok=True)
     report_obj = {
@@ -382,9 +429,12 @@ def main() -> int:
     vietnam_news = dedupe_items(vietnam_raw, max_items=25)
     metals_news = dedupe_items(metals_raw, max_items=25)
 
-    if not india_news or not vietnam_news:
+    if len(india_news) < 5 or len(vietnam_news) < 5 or len(metals_news) < 2:
         print(
-            f"[ERROR] Insufficient RSS items (india={len(india_news)}, vietnam={len(vietnam_news)}).",
+            "[ERROR] Insufficient RSS items "
+            f"(india={len(india_news)}, vietnam={len(vietnam_news)}, "
+            f"metals={len(metals_news)}); failing so the workflow retries "
+            "instead of generating without real candidate news.",
             file=sys.stderr,
         )
         return 1
@@ -409,6 +459,23 @@ def main() -> int:
     else:
         print("Calling OpenAI API (gpt-4o-mini)...")
         structured = call_openai(openai_key, prompt)
+
+    try:
+        validate_news_links(
+            structured,
+            {
+                "india": india_news,
+                "vietnam": vietnam_news,
+                "metals": metals_news,
+            },
+        )
+    except ValueError as exc:
+        print(
+            f"[ERROR] Generated news failed link validation: {exc}; "
+            "failing so the workflow retries instead of publishing.",
+            file=sys.stderr,
+        )
+        return 1
 
     write_day_js(today_str, now_label, structured)
     update_manifest(today_str)
